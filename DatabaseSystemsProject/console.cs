@@ -7,6 +7,7 @@ string connectionString = "Server=localhost;Database=kennesaw_database;Trusted_C
 using SqlConnection connection = new(connectionString);
 
 public class Contact {
+	//variables
 	int indvID;
     string first_name;
     string last_name;
@@ -42,6 +43,7 @@ public class Contact {
     }
 
     public class AddToIDTable {
+		//adding contact to the individual table
         string query = "INSERT INTO Kennesaw.Individual (individual_id, first_name, last_name) VALUES (@indvID, @firstName, @lastName)";
 			
 			using (SqlCommand command = new SqlCommand(query, connection) ) {
@@ -156,53 +158,143 @@ public class Contact {
 				connection.Close();
 			}
     }
-    public class TableView () {
-						   
+    public class IndividualTableView () {
+		//printing the individuals table to the console
+		string query = "SELECT individual_id, first_name, last_name FROM Kennesaw.Individual;";
+		var List<Contact> tableView = new List<Contact>();
+		using (SqlCommand command = new SqlCommand(query, connection) {
+			using (SqlDataReader objectReader = command.ExecuteReader())
+                {
+                    while (objectReader.Read())
+                    {    
+						Contact tableContact = new Contact();
+						tableContact.indvID = int.Parse(objectReader["individual_id"]);
+						tableContact.first_name = objectReader["first_name"].ToString();
+						tableContact.last_name = ojectReader["last_name"]
+						tableView.Add(tableContact);
+                    }
+
+                    myConnection.Close();
+                }
+		}
+		foreach (var contact in tableView) {
+			Console.WriteLine(string.Format("Individual ID: {0} Name: {1} {2}", contact.indvID, contact.first_name, contact.last_name));
+		}
+    }
+	
+	public class PhoneTableView () {
+		// printing the phone table to the console 
+		string query = "SELECT individual_id, phone_id, phone_number, phone_type FROM Kennesaw.PhoneNumbers;";
+		var List<Contact> tableView = new List<Contact>();
+		using (SqlCommand command = new SqlCommand(query, connection) {
+			using (SqlDataReader objectReader = command.ExecuteReader())
+                {
+                    while (objectReader.Read())
+                    {    
+						Contact tableContact = new Contact();
+						tableContact.indvID = int.Parse(objectReader["individual_id"]);
+						tableContact.phone_id = int.Parse(objectReader["phone_id"]);
+						tableContact.phone_number = ojectReader["phone_number"].ToString();
+						tableContact.phone_type = objectReader["phone_type"].ToString();
+						tableView.Add(tableContact);
+                    }
+
+                    myConnection.Close();
+                }
+		}
+		foreach (var contact in tableView) {
+			Console.WriteLine(string.Format("Individual ID: {0}; Phone Entry ID: {1}; Phone: {2} ({3})", contact.indvID, contact.phone_id, contact.phone_number, contact.phone_type));
+		}
+    }
+	
+	public class AddressTableView () {
+		//printing the address table to the console
+		string query = "SELECT individual_id, address_id, street_address, city, state_code, zip_code FROM Kennesaw.Address;";
+		var List<Contact> tableView = new List<Contact>();
+		using (SqlCommand command = new SqlCommand(query, connection) {
+			using (SqlDataReader objectReader = command.ExecuteReader())
+                {
+                    while (objectReader.Read())
+                    {    
+						Contact tableContact = new Contact();
+						tableContact.indvID = int.Parse(objectReader["individual_id"]);
+						tableContact.address_id = int.Parse(objectReader["address_id"]);
+						tableContact.street_address = objectReader["street_address"].ToString();
+						tableContact.city = objectReader["city"].ToString();
+						tableContact.state = objectReader["state_code"].ToString();
+						tableContact.zip = objectReader["zip_code"].ToString();
+						tableView.Add(tableContact);
+                    }
+
+                    myConnection.Close();
+                }
+		}
+		foreach (var contact in tableView) {
+			Console.WriteLine(string.Format("ID: {0}; Address Entry ID: {1}; Address: {2} {3},{4} {5}", contact.indvID, contact.address_id, contact.street_address, contact.city, contact.state, contact.zip));
+		}
+    }
+	
+	public class EmailTableView () {
+		//printing the email table to the console
+		string query = "SELECT individual_id, email_id, email FROM Kennesaw.Email;";
+		var List<Contact> tableView = new List<Contact>();
+		using (SqlCommand command = new SqlCommand(query, connection) {
+			using (SqlDataReader objectReader = command.ExecuteReader())
+                {
+                    while (objectReader.Read())
+                    {    
+						Contact tableContact = new Contact();
+						tableContact.indvID = int.Parse(objectReader["individual_id"]);
+						tableContact.indvID = int.Parse(objectReader["email_id"]);
+						tableContact.email = objectReader["email"].ToString();
+						tableView.Add(tableContact);
+                    }
+
+                    myConnection.Close();
+                }
+		}
+		foreach (var contact in tableView) {
+			Console.WriteLine(string.Format("ID: {0}; E-Mail Entry ID: {1}; E-Mail: {2}", contact.indvID, contact.email_id, contact.email));
+		}
     }
 	
 	public class TableSearch (string searchTerm) {
-		//search term ??
+		//search term
 		string search_term = searchTerm
-		string query = "SELECT * FROM (SELECT
-							i.individual_id,
-							i.first_name,
-							i.last_name,
-							p.phone_number,
-							p.phone_type,
-							a.street_address,
-							a.city,
-							a.state_code,
-							a.zip_code,
-							e.email
-						FROM Kennesaw.Individual AS i
-						INNER JOIN Kennesaw.PhoneNumber AS p
-							ON i.individual_id = p.individual_id
-						INNER JOIN Kennesaw.Address AS a
-							ON i.individual_id = a.individual_id
-						INNER JOIN Kennesaw.EmailAddress AS e
-							ON i.individual_id = e.individual_id
-						ORDER BY i.last_name, i.first_name) WHERE '@val' IN (i.individual_id,
-							i.first_name,
-							i.last_name,
-							p.phone_number,
-							p.phone_type,
-							a.street_address,
-							a.city,
-							a.state_code,
-							a.zip_code,
-							e.email) ;";
-		using (SqlCommand command = new SqlCommand(query, connection) ) {
+		//printing the results to the console
+		var List<Contact> results = new List<Contact>();
+		string query = "SELECT * FROM (SELECT i.individual_id, i.first_name, i.last_name, p.phone_number, p.phone_type, a.street_address, a.city, a.state_code, a.zip_code, e.email FROM Kennesaw.Individual AS i INNER JOIN Kennesaw.PhoneNumber AS p ON i.individual_id = p.individual_id INNER JOIN Kennesaw.Address AS a ON i.individual_id = a.individual_id INNER JOIN Kennesaw.EmailAddress AS e ON i.individual_id = e.individual_id) WHERE '@val' IN (i.individual_id, i.first_name, i.last_name, p.phone_number, p.phone_type, a.street_address, a.city, a.state_code, a.zip_code, e.email)";
+		//query uses a join and searches all strings from all tables
+		using (SqlCommand command = new SqlCommand(query, connection) {
 			command.Parameters.Add("@val").Value = search_term;
-			
-			connection.Open();
-			OleDbDataAdapter Adapter = new OleDbDataAdapter(SelectCommand, Connection);
-			DataSet ds = new DataSet();
-			Adapter.Fill(ds, "test");//string is the DataTable name, can be anything
-			DataTable Table = ds.Tables["test"];
+			using (SqlDataReader objectReader = command.ExecuteReader())
+                {
+                    while (objectReader.Read())
+                    {    
+						Contact matchingContact = new Contact();
+						matchingContact.indvID = int.Parse(objectReader["i.individual_id"]);
+						matchingContact.first_name = objectReader["i.first_name"].ToString();
+						matchingContact.last_name = ojectReader["i.last_name"].ToString();
+						matchingContact.phone_number = ojectReader["p.phone_number"].ToString();
+						matchingContact.phone_type = objectReader["p.phone_type"].ToString();
+						matchingContact.street_address = objectReader["a.street_address"].ToString();
+						matchingContact.city = objectReader["a.city"].ToString();
+						matchingContact.state = objectReader["a.state_code"].ToString();
+						matchingContact.zip = objectReader["a.zip_code"].ToString();
+						matchingContact.email = objectReader["e.email"].ToString();
+						results.Add(matchingContact);
+                    }
+
+                    myConnection.Close();
+                }
+		}
+		foreach (var match in results) {
+			Console.WriteLine(string.Format("Individual ID: {0} Name: {1} {2}; Phone: {3} ({4}); Address: {5} {6},{7} {8}; E-Mail: {9}", match.indvID, match.first_name, match.last_name, match.phone_number, match.phone_type, match.street_address, match.city, match.state, match.zip, match.email));
 		}
 	}	
     
     public class EditIDTable {
+		//update on individuals table
         string query = "UPDATE Kennesaw.Individual SET first_name = @firstName, last_name = @lastName WHERE individual_id = @indvID";
 			
 			using (SqlCommand command = new SqlCommand(query, connection) ) {
@@ -218,6 +310,7 @@ public class Contact {
 			}
     }
     public class EditPhoneTable {
+		//update on the phone table
         string query = "UPDATE Kennesaw.PhoneNumber SET phone_number = @phoneNum, phone_type = @phoneType WHERE individual_id = @indvID AND phone_id = @phoneID";
 			
 			using (SqlCommand command = new SqlCommand(query, connection) ) {
@@ -234,6 +327,7 @@ public class Contact {
 			}
     }
     public class EditAddressTable {
+		//update on the address table
         string query = "UPDATE Kennesaw.Address SET street_address = @street, city = @city, state_code = @state, zip_code = @zip WHERE individual_id = @indvID AND address_id = @addressID";
 			
 			using (SqlCommand command = new SqlCommand(query, connection) ) {
@@ -252,7 +346,7 @@ public class Contact {
 			}
     }
     public class EditEmailTable {
-        //sql to overwrite variables in Kennesaw.Email using UPDATE
+        //update on the email table
 		string query = "UPDATE Kennesaw.EmailAddress SET email = @email WHERE individual_id = @indvID AND email_id = @emailID";
 		using (SqlCommand command = new SqlCommand(query, connection) ) {
 				command.Parameters.Add("@emailID").Value = this.email_id;
@@ -266,11 +360,12 @@ public class Contact {
 				connection.Close();
 			}
     }
-    public class RemoveContact (int removeID) {
-        int indvID = removeID;
+    public class RemoveContact (int removeID_argument) {
+		//delete contact from all tables
+        int removeID = removeID_argument;
         string query = "DELETE FROM Kennesaw.EmailAddress WHERE individual_id = @indvID";
 		using (SqlCommand command = new SqlCommand(query, connection) ) {
-				command.Parameters.Add("@indvID").Value = this.indvID;
+				command.Parameters.Add("@indvID").Value = removeID;
 				connection.Open();
 				bool complete = command.ExecuteNonQuery();
 				if (complete) {
@@ -280,7 +375,7 @@ public class Contact {
 			}
 		query = "DELETE FROM Kennesaw.Address WHERE individual_id = @indvID";
 		using (SqlCommand command = new SqlCommand(query, connection) ) {
-				command.Parameters.Add("@indvID").Value = this.indvID;
+				command.Parameters.Add("@indvID").Value = removeID;
 				connection.Open();
 				bool complete = command.ExecuteNonQuery();
 				if (complete) {
@@ -290,7 +385,7 @@ public class Contact {
 			}
 		query = "DELETE FROM Kennesaw.PhoneNumber WHERE individual_id = @indvID";
 		using (SqlCommand command = new SqlCommand(query, connection) ) {
-				command.Parameters.Add("@indvID").Value = this.indvID;
+				command.Parameters.Add("@indvID").Value = removeID;
 				connection.Open();
 				bool complete = command.ExecuteNonQuery();
 				if (complete) {
@@ -300,11 +395,11 @@ public class Contact {
 			}
 		query = "DELETE FROM Kennesaw.Individual WHERE individual_id = @indvID";
 		using (SqlCommand command = new SqlCommand(query, connection) ) {
-				command.Parameters.Add("@indvID").Value = this.indvID;
+				command.Parameters.Add("@indvID").Value = removeID;
 				connection.Open();
 				bool complete = command.ExecuteNonQuery();
 				if (complete) {
-					Console.WriteLine("Deleted Contact from Contacts");
+					Console.WriteLine("Deleted Contact using ID "+removeID);
 				}
 				connection.Close();
 			}
@@ -339,20 +434,20 @@ public class Program {
                     Console.WriteLine("4. E-Mail Address Book");
                     
                     Console.WriteLine("Select Option: ");
-                    int sub_choice = Console.ReadLine();
+                    int sub_choice = int.Parse(Console.ReadLine());
 
                     switch (subchoice) {
                         case 1:
-                            //code for importing individuals table
+                            IndividualTableView();
                             break;
                         case 2:
-                            //code for phone number table
+                            PhoneTableView();
                             break;
                         case 3: 
-                            //code for inmporting address table
+                            AddressTableView();
                             break;
                         case 4: 
-                            // code fr imporitng email table
+                            EmailTableView();
                             break;
                         default:
                             Console.WriteLine("Invalid Option");    
@@ -492,7 +587,11 @@ public class Program {
                             editContact.EditEmailTable();
                             break;
                         default:
-                            Console.WriteLine("Invalid Option");    
+                            Console.WriteLine("Invalid Option");  
+							Console.WriteLine("1. Edit Name");
+							Console.WriteLine("2. Edit Phone");
+							Console.WriteLine("3. Edit Address");
+							Console.WriteLine("4. Edit E-Mail");							
                             Console.WriteLine("Select Option: ");
                             subchoice = int.Parse(Console.ReadLine());
                             break;
@@ -501,8 +600,8 @@ public class Program {
                     Console.WriteLine("Remove Contact");
                     Console.WriteLine("Enter ID of contact to remove:");
                     int removeID = int.Parse(Console.ReadLine());
-
-                    Console.WriteLine("Removed Contact using ID "+removeID);
+					RemoveContact(removeID);
+                    
                     break;
                 case 5: 
                     Console.WriteLine("Search Contacts");
@@ -512,7 +611,8 @@ public class Program {
                     TableQuery(searchQuery);
                     break;
                 default: 
-                    Console.WriteLine("Invalid Option");    
+                    Console.WriteLine("Invalid Option"); 
+					menu();
                     Console.WriteLine("Select Option: ");
                     break;
             }
