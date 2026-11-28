@@ -50,10 +50,14 @@ GO
 -- #7 This will create the address table.
 CREATE TABLE Kennesaw.Address (
     address_id INT IDENTITY(1,1) PRIMARY KEY,
+    individual_id INT NOT NULL,
     street_address VARCHAR(150) NOT NULL,
     city VARCHAR(80) NOT NULL,
     state_code CHAR(2) NOT NULL,
     zip_code VARCHAR(10) NOT NULL
+    CONSTRAINT FK_Address_Individual
+        FOREIGN KEY (individual_id)
+        REFERENCES Kennesaw.Individual(individual_id),
 );
 GO
 
